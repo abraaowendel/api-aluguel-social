@@ -1,0 +1,8 @@
+spring:
+  application:
+    name: aluguel-social
+  profiles:
+      active: dev
+
+server:
+      port: 8081
