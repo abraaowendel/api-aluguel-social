@@ -3,6 +3,7 @@ package com.api.aluguelsocial.configuration;
 import com.api.aluguelsocial.models.entities.Beneficiario;
 import com.api.aluguelsocial.models.entities.DadosBancarios;
 import com.api.aluguelsocial.models.entities.Endereco;
+import com.api.aluguelsocial.models.enums.Bairro;
 import com.api.aluguelsocial.models.entities.Recibo;
 import com.api.aluguelsocial.repositories.BeneficiarioRepository;
 import com.api.aluguelsocial.repositories.ReciboRepository;
@@ -10,104 +11,199 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
 
-@Slf4j
+@Profile({"dev", "test"})
 @Configuration
 @RequiredArgsConstructor
+@Slf4j
 public class DatabaseSeeder implements CommandLineRunner {
 
     private final BeneficiarioRepository beneficiarioRepository;
     private final ReciboRepository reciboRepository;
 
     @Override
+    @Transactional
     public void run(String... args) {
+
         if (beneficiarioRepository.count() > 0) {
-            log.info("Banco já populado. Ignorando seed inicial.");
+            log.info("Banco de dados já possui beneficiários. Seeder ignorado.");
             return;
         }
 
         LocalDate hoje = LocalDate.now();
 
-        List<Beneficiario> beneficiarios = List.of(
-                new Beneficiario(null, "Maria Aparecida da Silva", "123.456.789-01", "(82) 99911-2233",
-                        new Endereco("Rua Santa Teresinha", "215", "Centro"),
-                        new DadosBancarios("Caixa Econômica", "1042", "00012345-6"),
-                        hoje.minusMonths(5), hoje.minusMonths(5)),
+        List<Beneficiario> beneficiarios = criarBeneficiarios(hoje);
 
-                new Beneficiario(null, "José Carlos dos Santos", "234.567.890-12", "(82) 99822-3344",
-                        new Endereco("Rua Muniz Falcão", "84", "Centro"),
-                        new DadosBancarios("Banco do Brasil", "2310-8", "45678-9"),
-                        hoje.minusMonths(4), hoje.minusMonths(4)),
+        beneficiarioRepository.saveAll(beneficiarios);
 
-                new Beneficiario(null, "Ana Paula Oliveira Lima", "345.678.901-23", "(82) 99633-4455",
-                        new Endereco("Rua Boa Vista", "142", "Centro"),
-                        new DadosBancarios("Caixa Econômica", "1042", "00098765-4"),
-                        hoje.minusMonths(4), hoje.minusMonths(1)),
-
-                new Beneficiario(null, "Antônio Ferreira da Conceição", "456.789.012-34", "(82) 99144-5566",
-                        new Endereco("Rua do Comércio", "118", "Centro"),
-                        new DadosBancarios("Bradesco", "0412", "112233-0"),
-                        hoje.minusMonths(3), hoje.minusMonths(3)),
-
-                new Beneficiario(null, "Francisca das Chagas Souza", "567.890.123-45", "(82) 98855-6677",
-                        new Endereco("Rua Santo Antônio", "65", "Centro"),
-                        new DadosBancarios("Caixa Econômica", "1042", "00054321-8"),
-                        hoje.minusMonths(3), hoje.minusMonths(3)),
-
-                new Beneficiario(null, "Cicero Pereira da Rocha", "678.901.234-56", "(82) 98766-7788",
-                        new Endereco("Rua Manoel da Rocha Wanderley", "310", "Centro"),
-                        new DadosBancarios("Nubank", "0001", "8877665-2"),
-                        hoje.minusMonths(2), hoje.minusMonths(2)),
-
-                new Beneficiario(null, "Quitéria Alves de Melo", "789.012.345-67", "(82) 99377-8899",
-                        new Endereco("Rua Santa Teresinha", "402", "Centro"),
-                        new DadosBancarios("Banco do Brasil", "2310-8", "99887-1"),
-                        hoje.minusMonths(2), hoje.minusDays(10)),
-
-                new Beneficiario(null, "Severino Ramos Barbosa", "890.123.456-78", "(82) 99488-9900",
-                        new Endereco("Rua Boa Vista", "29", "Centro"),
-                        new DadosBancarios("Caixa Econômica", "1042", "00077889-0"),
-                        hoje.minusMonths(1), hoje.minusMonths(1)),
-
-                new Beneficiario(null, "Josefa Cavalcante Neto", "901.234.567-89", "(82) 99599-0011",
-                        new Endereco("Rua Muniz Falcão", "195", "Centro"),
-                        new DadosBancarios("Santander", "3510", "01020304-5"),
-                        hoje.minusDays(20), hoje.minusDays(20)),
-
-                new Beneficiario(null, "Manoel Messias Tavares", "012.345.678-90", "(82) 98100-1122",
-                        new Endereco("Rua Santo Antônio", "220", "Centro"),
-                        new DadosBancarios("Caixa Econômica", "1042", "00033445-1"),
-                        hoje.minusDays(5), hoje.minusDays(5))
-        );
-
-        List<Beneficiario> salvos = beneficiarioRepository.saveAll(beneficiarios);
-
-        // Gera recibos mensais desde a data de cadastro (criadoEm) até o mês atual para cada beneficiário
-        List<Recibo> recibos = new ArrayList<>();
-
-        for (int i = 0; i < salvos.size(); i++) {
-            Beneficiario b = salvos.get(i);
-            LocalDate dataRecibo = LocalDate.now();
-            double valorBeneficio = (i % 3 == 0) ? 500.00 : 450.00; // Varia entre R$ 450 e R$ 500
-
-            while (!dataRecibo.isAfter(hoje)) {
-                Recibo recibo = new Recibo();
-                recibo.setBeneficiario(b);
-                recibo.setValor(valorBeneficio);
-                recibo.setReferencia(dataRecibo);
-                recibos.add(recibo);
-
-                dataRecibo = dataRecibo.plusMonths(1);
-            }
-        }
+        List<Recibo> recibos = gerarRecibos(beneficiarios, hoje);
 
         reciboRepository.saveAll(recibos);
 
-        log.info("Seed finalizado: {} beneficiários e {} recibos (UUID) gerados com sucesso.",
-                salvos.size(), recibos.size());
+        log.info("{} beneficiários cadastrados.", beneficiarios.size());
+        log.info("{} recibos gerados.", recibos.size());
+    }
+
+    private List<Beneficiario> criarBeneficiarios(LocalDate hoje) {
+
+        return List.of(
+                new Beneficiario(
+                        null,
+                        "Maria Aparecida da Silva",
+                        "123.456.789-01",
+                        "(82) 99911-2233",
+                        new BigDecimal("500.00"),
+                        new Endereco("Rua Santa Teresinha", "215", Bairro.CENTRO),
+                        new DadosBancarios("Caixa Econômica", "1042", "00012345-6"),
+                        hoje.minusMonths(5),
+                        hoje.minusMonths(5)
+                ),
+
+                new Beneficiario(
+                        null,
+                        "José Carlos dos Santos",
+                        "234.567.890-12",
+                        "(82) 99922-3344",
+                        new BigDecimal("450.00"),
+                        new Endereco("Rua São Pedro", "120", Bairro.CENTRO),
+                        new DadosBancarios("Caixa Econômica", "1042", "00023456-7"),
+                        hoje.minusMonths(4),
+                        hoje.minusMonths(4)
+                ),
+
+                new Beneficiario(
+                        null,
+                        "Ana Maria Oliveira",
+                        "345.678.901-23",
+                        "(82) 99933-4455",
+                        new BigDecimal("450.00"),
+                        new Endereco("Rua da Paz", "85", Bairro.ZONA_RURAL),
+                        new DadosBancarios("Banco do Brasil", "1234", "12345-6"),
+                        hoje.minusMonths(3),
+                        hoje.minusMonths(3)
+                ),
+
+                new Beneficiario(
+                        null,
+                        "Antônio Ferreira Lima",
+                        "456.789.012-34",
+                        "(82) 99944-5566",
+                        new BigDecimal("500.00"),
+                        new Endereco("Rua Nova", "310", Bairro.CENTRO),
+                        new DadosBancarios("Caixa Econômica", "1042", "00034567-8"),
+                        hoje.minusMonths(6),
+                        hoje.minusMonths(6)
+                ),
+
+                new Beneficiario(
+                        null,
+                        "Francisca Gomes da Silva",
+                        "567.890.123-45",
+                        "(82) 99955-6677",
+                        new BigDecimal("450.00"),
+                        new Endereco("Rua do Comércio", "42", Bairro.ZONA_RURAL),
+                        new DadosBancarios("Banco do Brasil", "1234", "23456-7"),
+                        hoje.minusMonths(2),
+                        hoje.minusMonths(2)
+                ),
+
+                new Beneficiario(
+                        null,
+                        "Cícero José da Silva",
+                        "678.901.234-56",
+                        "(82) 99966-7788",
+                        new BigDecimal("450.00"),
+                        new Endereco("Rua Projetada", "150", Bairro.CENTRO),
+                        new DadosBancarios("Caixa Econômica", "1042", "00045678-9"),
+                        hoje.minusMonths(5),
+                        hoje.minusMonths(5)
+                ),
+
+                new Beneficiario(
+                        null,
+                        "Quitéria Maria dos Santos",
+                        "789.012.345-67",
+                        "(82) 99977-8899",
+                        new BigDecimal("500.00"),
+                        new Endereco("Rua do Sol", "75", Bairro.ZONA_RURAL),
+                        new DadosBancarios("Banco do Brasil", "1234", "34567-8"),
+                        hoje.minusMonths(4),
+                        hoje.minusMonths(4)
+                ),
+
+                new Beneficiario(
+                        null,
+                        "Severino Pereira da Silva",
+                        "890.123.456-78",
+                        "(82) 99988-9900",
+                        new BigDecimal("450.00"),
+                        new Endereco("Rua São José", "200", Bairro.CENTRO),
+                        new DadosBancarios("Caixa Econômica", "1042", "00056789-0"),
+                        hoje.minusMonths(3),
+                        hoje.minusMonths(3)
+                ),
+
+                new Beneficiario(
+                        null,
+                        "Josefa Maria de Oliveira",
+                        "901.234.567-89",
+                        "(82) 99999-0011",
+                        new BigDecimal("500.00"),
+                        new Endereco("Rua da Matriz", "95", Bairro.ZONA_RURAL),
+                        new DadosBancarios("Banco do Brasil", "1234", "45678-9"),
+                        hoje.minusMonths(2),
+                        hoje.minusMonths(2)
+                ),
+
+                new Beneficiario(
+                        null,
+                        "Manoel Francisco Lima",
+                        "012.345.678-90",
+                        "(82) 99900-1122",
+                        new BigDecimal("450.00"),
+                        new Endereco("Rua do Campo", "180", Bairro.CENTRO),
+                        new DadosBancarios("Caixa Econômica", "1042", "00067890-1"),
+                        hoje.minusMonths(6),
+                        hoje.minusMonths(6)
+                )
+        );
+    }
+
+    private List<Recibo> gerarRecibos(
+            List<Beneficiario> beneficiarios,
+            LocalDate hoje
+    ) {
+
+        List<Recibo> recibos = new ArrayList<>();
+
+        YearMonth mesAtual = YearMonth.from(hoje);
+
+        for (Beneficiario beneficiario : beneficiarios) {
+
+            YearMonth mesCadastro = YearMonth.from(beneficiario.getCriadoEm());
+
+            while (!mesCadastro.isAfter(mesAtual)) {
+
+                Recibo recibo = new Recibo();
+
+                recibo.setBeneficiario(beneficiario);
+                recibo.setValor(beneficiario.getValorAutorizado());
+                recibo.setReferencia(mesCadastro);
+
+                recibos.add(recibo);
+
+                mesCadastro = mesCadastro.plusMonths(1);
+            }
+        }
+
+        return recibos;
     }
 }

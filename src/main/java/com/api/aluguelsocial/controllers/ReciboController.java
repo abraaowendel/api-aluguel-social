@@ -1,18 +1,19 @@
 package com.api.aluguelsocial.controllers;
 
 import com.api.aluguelsocial.models.dto.PageResponse;
+import com.api.aluguelsocial.models.dto.ReciboCreateDTO;
 import com.api.aluguelsocial.models.dto.ReciboDTO;
+import com.api.aluguelsocial.models.dto.ReciboUpdateDTO;
 import com.api.aluguelsocial.services.ReciboService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
-import java.time.LocalDate;
+import java.time.DateTimeException;
+import java.time.YearMonth;
 import java.util.List;
 import java.util.UUID;
 
@@ -20,12 +21,21 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/api/recibos")
 public class ReciboController {
+
     private final ReciboService reciboService;
 
     @GetMapping
-    public ResponseEntity<PageResponse<ReciboDTO>> listarRecibosPaginados(String nomeCompleto, String cpf, LocalDate referencia, Pageable pageable) {
-        return ResponseEntity.status(HttpStatus.OK).
-                body(reciboService.listarRecibosPaginados(nomeCompleto, cpf, referencia, pageable));
+    public ResponseEntity<PageResponse<ReciboDTO>> listarRecibosPaginados(
+            @RequestParam(required = false) String nomeCompleto,
+            @RequestParam(required = false) String cpf,
+            @RequestParam(required = false) String referencia,
+            Pageable pageable) {
+
+        return ResponseEntity.ok(
+                reciboService.listarRecibosPaginados(
+                        nomeCompleto, cpf, referencia == null ? null : converterReferencia(referencia), pageable
+                )
+        );
     }
 
     @GetMapping("/{id}")
@@ -34,7 +44,43 @@ public class ReciboController {
     }
 
     @GetMapping("/beneficiario/{id}")
-    public ResponseEntity<List<ReciboDTO>> listarRecibosDeBeneficiario (@PathVariable Long beneficiarioId){
+    public ResponseEntity<List<ReciboDTO>> listarRecibosDeBeneficiario (@PathVariable("id") Long beneficiarioId){
         return ResponseEntity.status(HttpStatus.OK).body(reciboService.listarRecibosBeneficiario(beneficiarioId));
+    }
+
+    @PostMapping
+    public ResponseEntity<Void> cadastrarRecibo(@RequestBody @Valid ReciboCreateDTO dto){
+        reciboService.cadastrarRecibo(dto);
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+    }
+    @PutMapping("/{id}")
+    public ResponseEntity<Void> atualizarRecibo(@PathVariable UUID id, @RequestBody @Valid ReciboUpdateDTO dto){
+        reciboService.atualizarRecibo(id, dto);
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+    }
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deletarReciboPorId(@PathVariable UUID id){
+        reciboService.deletarReciboPorId(id);
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+    }
+
+    @DeleteMapping("/referencia/{referencia}")
+    public ResponseEntity<Void> deletarRecibosPorReferencia(@PathVariable String referencia) {
+
+        reciboService.deletarRecibosPorReferencia(converterReferencia(referencia));
+        return ResponseEntity.noContent().build();
+    }
+    @DeleteMapping("/beneficiario/{beneficiarioId}")
+    public ResponseEntity<Void> deletarRecibosPorBeneficiario(@PathVariable Long beneficiarioId){
+        reciboService.deletarRecibosPorBeneficiario(beneficiarioId);
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+    }
+
+    private YearMonth converterReferencia(String referencia) {
+        try {
+            return YearMonth.parse(referencia);
+        } catch (DateTimeException exception) {
+            throw new IllegalArgumentException("Referência inválida. Use yyyy-MM.", exception);
+        }
     }
 }

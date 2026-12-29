@@ -4,6 +4,7 @@ import com.api.aluguelsocial.models.dto.BeneficiarioCreateDTO;
 import com.api.aluguelsocial.models.dto.BeneficiarioDTO;
 import com.api.aluguelsocial.models.dto.PageResponse;
 import com.api.aluguelsocial.services.BeneficiarioService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -29,19 +30,14 @@ public class BeneficiarioController {
         return ResponseEntity.status(HttpStatus.OK).body(beneficiarioService.listarBeneficiarioPorId(id));
     }
 
-    @GetMapping("/quantidade")
-    public ResponseEntity<Long> quantidadeBeneficiarios() {
-        return ResponseEntity.status(HttpStatus.OK).body(beneficiarioService.quantidadeBeneficiarios());
-    }
-
 
     @PostMapping
-    public ResponseEntity<Void> inserirBeneficiario(@RequestBody BeneficiarioCreateDTO dto){
+    public ResponseEntity<Void> inserirBeneficiario(@RequestBody @Valid BeneficiarioCreateDTO dto){
         beneficiarioService.inserirBeneficiario(dto);
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
     @PutMapping("/{id}")
-    public ResponseEntity<Void> atualizarBeneficiario(@PathVariable Long id, @RequestBody BeneficiarioDTO dto){
+    public ResponseEntity<Void> atualizarBeneficiario(@PathVariable Long id, @RequestBody @Valid BeneficiarioDTO dto){
         beneficiarioService.atualizarBeneficiario(id, dto);
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }

@@ -1,27 +1,32 @@
 package com.api.aluguelsocial.models.entities;
 
+import com.api.aluguelsocial.models.converters.YearMonthConverter;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.time.LocalDate;
+import java.math.BigDecimal;
+import java.time.YearMonth;
 import java.util.UUID;
 
 @NoArgsConstructor
 @Getter
 @Setter
 @Entity
-@Table(name = "TB_RECIBOS")
+@Table(name = "TB_RECIBOS", uniqueConstraints = {
+        @UniqueConstraint(name = "uk_recibo_beneficiario_referencia", columnNames = {"beneficiario_id", "referencia"})
+})
 public class Recibo {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
-    private double valor;
+    private BigDecimal valor;
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "beneficiario_id", nullable = false)
     private Beneficiario beneficiario;
-    private LocalDate referencia;
-
+    @Column(nullable = false)
+    @Convert(converter = YearMonthConverter.class)
+    private YearMonth referencia;
 
 }

@@ -1,5 +1,8 @@
 HELP.md
 target/
+/output/
+/tmp/
+src/main/resources/application-prod.yaml
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/

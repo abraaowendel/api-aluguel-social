@@ -3,6 +3,7 @@ package com.api.aluguelsocial.models.dto;
 import com.api.aluguelsocial.models.entities.Beneficiario;
 import com.api.aluguelsocial.models.entities.DadosBancarios;
 import com.api.aluguelsocial.models.entities.Endereco;
+import jakarta.validation.Valid;
 
 public record BeneficiarioMinDTO(
         Long id,

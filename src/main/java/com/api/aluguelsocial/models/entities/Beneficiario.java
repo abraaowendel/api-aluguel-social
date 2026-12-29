@@ -6,6 +6,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @NoArgsConstructor
@@ -21,13 +22,18 @@ public class Beneficiario {
     private Long id;
     @Column(nullable = false)
     private String nomeCompleto;
-    @Column(nullable = false)
+    @Column(nullable = false, unique = true)
     private String cpf;
     private String contato;
+    @Column(nullable = false)
+    private BigDecimal valorAutorizado;
     @Embedded
     private Endereco endereco;
     @Embedded
     private DadosBancarios dadosBancarios;
     private LocalDate criadoEm;
     private LocalDate atualizadoEm;
+
+
 }
+

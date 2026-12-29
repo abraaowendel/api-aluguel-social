@@ -1,19 +1,22 @@
 package com.api.aluguelsocial.services;
 
 import com.api.aluguelsocial.exceptions.ResourceNotFoundException;
-import com.api.aluguelsocial.models.dto.PageResponse;
-import com.api.aluguelsocial.models.dto.ReciboDTO;
+import com.api.aluguelsocial.models.dto.*;
 import com.api.aluguelsocial.models.entities.Beneficiario;
 import com.api.aluguelsocial.models.entities.Recibo;
 import com.api.aluguelsocial.repositories.BeneficiarioRepository;
 import com.api.aluguelsocial.repositories.ReciboRepository;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
+import java.math.BigDecimal;
+import java.time.YearMonth;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 @RequiredArgsConstructor
@@ -23,13 +26,14 @@ public class ReciboService {
     private final ReciboRepository reciboRepository;
     private final BeneficiarioRepository beneficiarioRepository;
 
-    public PageResponse<ReciboDTO> listarRecibosPaginados(String nomeCompleto, String cpf, LocalDate referencia, Pageable pageable) {
+    @Transactional(readOnly = true)
+    public PageResponse<ReciboDTO> listarRecibosPaginados(String nomeCompleto, String cpf, YearMonth referencia, Pageable pageable) {
         Page<Recibo> page;
 
         if (nomeCompleto != null && !nomeCompleto.isBlank()) {
-            page = reciboRepository.findByNomeCompleto(nomeCompleto, pageable);
+            page = reciboRepository.findByBeneficiarioNomeCompleto(nomeCompleto, pageable);
         } else if (cpf != null && !cpf.isBlank()) {
-            page = reciboRepository.findByCpf(cpf, pageable);
+            page = reciboRepository.findByBeneficiarioCpf(cpf, pageable);
         } else if (referencia != null) {
             page = reciboRepository.findByReferencia(referencia, pageable);
         } else {
@@ -46,26 +50,107 @@ public class ReciboService {
 
     }
 
+    @Transactional(readOnly = true)
     public ReciboDTO listarReciboPorId(UUID id) {
         return reciboRepository.findById(id)
                 .map(ReciboDTO::fromEntity)
                 .orElseThrow(() -> new ResourceNotFoundException("Recibo não encontrado."));
     }
 
+    @Transactional(readOnly = true)
     public List<ReciboDTO> listarRecibosBeneficiario(Long beneficiarioId) {
 
-        Beneficiario beneficiario = beneficiarioRepository
-                .findById(beneficiarioId)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Beneficiário não encontrado."
-                ));
+        if (!beneficiarioRepository.existsById(beneficiarioId)) {
+            throw new ResourceNotFoundException("Beneficiário não encontrado.");
+        }
 
         return reciboRepository
-                .findAllByBeneficiario(beneficiario)
+                .findAllByBeneficiarioId(beneficiarioId)
                 .stream()
                 .map(ReciboDTO::fromEntity)
                 .toList();
     }
 
+    @Transactional
+    public void cadastrarRecibo(@Valid ReciboCreateDTO dto) {
 
+        if (dto.beneficiario() == null || dto.referencia() == null) {
+            throw new IllegalArgumentException("Beneficiário e referência são obrigatórios.");
+        }
+
+        Long beneficiarioId = dto.beneficiario().id();
+        if (reciboRepository.existsByReferenciaAndBeneficiarioId(
+                dto.referencia(), beneficiarioId)) {
+            throw new IllegalArgumentException(
+                    "Já existe um recibo desse beneficiário com essa referência."
+            );
+        }
+
+        Beneficiario beneficiario = beneficiarioRepository.findById(beneficiarioId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Beneficiário não encontrado."
+                ));
+
+
+        Recibo novoRecibo = new Recibo();
+        novoRecibo.setReferencia(dto.referencia());
+        novoRecibo.setBeneficiario(beneficiario);
+        novoRecibo.setValor(beneficiario.getValorAutorizado());
+
+        reciboRepository.save(novoRecibo);
+    }
+
+    @Transactional
+    public void atualizarRecibo(UUID id, @Valid ReciboUpdateDTO dto) {
+
+        Recibo recibo = reciboRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Recibo não encontrado."
+                ));
+
+
+        if (dto.referencia() != null) {
+
+            boolean referenciaDuplicada =
+                    reciboRepository.existsByReferenciaAndBeneficiarioId(
+                            dto.referencia(),
+                            recibo.getBeneficiario().getId()
+                    );
+
+            if (referenciaDuplicada && !recibo.getReferencia().equals(dto.referencia())) {
+                throw new IllegalArgumentException(
+                        "Já existe um recibo desse beneficiário com essa referência."
+                );
+            }
+
+            recibo.setReferencia(dto.referencia());
+        }
+
+        if (dto.valor() != null) {
+            if(dto.valor().compareTo(BigDecimal.ZERO) < 0){
+                throw new IllegalArgumentException(
+                        "Valor deve ser positivo."
+                );
+            }
+            recibo.setValor(dto.valor());
+        }
+    }
+
+    public void deletarReciboPorId(UUID id) {
+        Recibo recibo = reciboRepository
+                .findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Recibo não encontrado."));
+
+        reciboRepository.deleteById(id);
+    }
+
+    @Transactional
+    public void deletarRecibosPorReferencia(YearMonth referencia) {
+        reciboRepository.excluirPorReferencia(referencia);
+    }
+
+    @Transactional
+    public void deletarRecibosPorBeneficiario(Long beneficiarioId) {
+        reciboRepository.excluirPorBeneficiario(beneficiarioId);
+    }
 }
