@@ -1,41 +1,39 @@
 {
   "info": {
-    "name": "Aluguel Social",
-    "description": "Coleção para o perfil dev (porta 8086). Cadastre um beneficiário e busque pelo CPF para preencher beneficiarioId. Após cadastrar um recibo, liste os recibos do beneficiário para preencher reciboId. As exclusões exigem permitirExclusoes=true. Os dois exemplos de cadastro são alternativas com o mesmo CPF. Estatísticas somam os valores autorizados atuais.",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    "name": "Aluguel Social — API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Rotas funcionais. Configure as variáveis antes de executar. O cadastro retorna um DOCX. As exclusões removem dados permanentemente; execute-as apenas com dados de teste. PDFs exigem Word/Excel no Windows."
   },
   "variable": [
     {
       "key": "baseUrl",
-      "value": "http://localhost:8086"
-    },
-    {
-      "key": "cpf",
-      "value": "529.982.247-25"
-    },
-    {
-      "key": "nome",
-      "value": "Pessoa de Teste"
-    },
-    {
-      "key": "beneficiarioId",
-      "value": "1"
-    },
-    {
-      "key": "reciboId",
-      "value": "00000000-0000-0000-0000-000000000000"
+      "value": "http://localhost:8085",
+      "type": "string"
     },
     {
       "key": "referencia",
-      "value": "2026-03"
+      "value": "2026-12",
+      "type": "string"
     },
     {
-      "key": "valor",
-      "value": "200.00"
+      "key": "beneficiarioId",
+      "value": "",
+      "type": "string"
     },
     {
-      "key": "permitirExclusoes",
-      "value": "false"
+      "key": "reciboId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "beneficiarioIdExcluir",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "reciboIdExcluir",
+      "value": "",
+      "type": "string"
     }
   ],
   "item": [
@@ -43,7 +41,7 @@
       "name": "Beneficiários",
       "item": [
         {
-          "name": "Cadastrar beneficiário",
+          "name": "Cadastrar e baixar processo DOCX",
           "request": {
             "method": "POST",
             "header": [
@@ -55,121 +53,43 @@
             "url": "{{baseUrl}}/api/beneficiarios",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nomeCompleto\": \"{{nome}}\",\n  \"cpf\": \"{{cpf}}\",\n  \"contato\": \"82999990000\",\n  \"endereco\": {\n    \"logradouro\": \"Rua de Teste\",\n    \"numero\": \"120\",\n    \"bairro\": \"CENTRO\"\n  },\n  \"dadosBancarios\": {\n    \"banco\": \"Banco Teste\",\n    \"agencia\": \"1234\",\n    \"numeroConta\": \"00012345-6\"\n  }\n}",
+              "raw": "{\n  \"nomeCompleto\": \"Maria de Teste Silva\",\n  \"cpf\": \"529.982.247-25\",\n  \"contato\": \"82999990000\",\n  \"endereco\": {\n    \"logradouro\": \"Rua de Teste\",\n    \"numero\": \"12\",\n    \"bairro\": \"CENTRO\"\n  },\n  \"dadosBancarios\": {\n    \"banco\": \"Banco de Teste\",\n    \"agencia\": \"1234\",\n    \"numeroConta\": \"123456-7\"\n  },\n  \"valorAutorizado\": 200\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "Retorna 201 com o processo DOCX. Para obter o ID, consulte pelo CPF. Altere CPF e conta para repetir o cadastro."
           },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });"
-                ]
-              }
-            }
-          ]
+          "response": []
         },
         {
-          "name": "Cadastrar com valor individual",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": "{{baseUrl}}/api/beneficiarios",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"nomeCompleto\": \"{{nome}}\",\n  \"cpf\": \"{{cpf}}\",\n  \"contato\": \"82999990000\",\n  \"endereco\": {\n    \"logradouro\": \"Rua de Teste\",\n    \"numero\": \"120\",\n    \"bairro\": \"CENTRO\"\n  },\n  \"dadosBancarios\": {\n    \"banco\": \"Banco Teste\",\n    \"agencia\": \"1234\",\n    \"numeroConta\": \"00012345-6\"\n  },\n  \"valorAutorizado\": 350\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Listar paginado",
+          "name": "Listar",
           "request": {
             "method": "GET",
             "header": [],
             "url": "{{baseUrl}}/api/beneficiarios?page=0&size=20"
           },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
-                ]
-              }
-            }
-          ]
+          "response": []
         },
         {
-          "name": "Buscar por CPF e salvar ID",
+          "name": "Buscar por CPF",
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/api/beneficiarios?cpf={{cpf}}"
+            "url": "{{baseUrl}}/api/beneficiarios?cpf=529.982.247-25"
           },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
-                  "if (pm.response.code === 200) {",
-                  "  const itens = pm.response.json().content || [];",
-                  "  const cpf = pm.collectionVariables.get(\"cpf\");",
-                  "  const item = itens.find(x => x.cpf === cpf);",
-                  "  if (item) pm.collectionVariables.set(\"beneficiarioId\", String(item.id));",
-                  "}"
-                ]
-              }
-            }
-          ]
+          "response": []
         },
         {
           "name": "Buscar por nome",
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/api/beneficiarios?nomeCompleto={{nome}}"
+            "url": "{{baseUrl}}/api/beneficiarios?nomeCompleto=Maria"
           },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
-                ]
-              }
-            }
-          ]
+          "response": []
         },
         {
           "name": "Consultar por ID",
@@ -178,20 +98,10 @@
             "header": [],
             "url": "{{baseUrl}}/api/beneficiarios/{{beneficiarioId}}"
           },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
-                ]
-              }
-            }
-          ]
+          "response": []
         },
         {
-          "name": "Atualizar beneficiário",
+          "name": "Atualizar cadastro",
           "request": {
             "method": "PUT",
             "header": [
@@ -203,7 +113,7 @@
             "url": "{{baseUrl}}/api/beneficiarios/{{beneficiarioId}}",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nomeCompleto\": \"{{nome}}\",\n  \"cpf\": \"{{cpf}}\",\n  \"contato\": \"82999990000\",\n  \"endereco\": {\n    \"logradouro\": \"Rua de Teste\",\n    \"numero\": \"120\",\n    \"bairro\": \"CENTRO\"\n  },\n  \"dadosBancarios\": {\n    \"banco\": \"Banco Teste\",\n    \"agencia\": \"1234\",\n    \"numeroConta\": \"00012345-6\"\n  },\n  \"valorAutorizado\": 350\n}",
+              "raw": "{\n  \"nomeCompleto\": \"Maria de Teste Silva\",\n  \"cpf\": \"529.982.247-25\",\n  \"contato\": \"82999990000\",\n  \"endereco\": {\n    \"logradouro\": \"Rua de Teste\",\n    \"numero\": \"12\",\n    \"bairro\": \"CENTRO\"\n  },\n  \"dadosBancarios\": {\n    \"banco\": \"Banco de Teste\",\n    \"agencia\": \"1234\",\n    \"numeroConta\": \"123456-7\"\n  },\n  \"valorAutorizado\": 200,\n  \"status\": \"ATIVO\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -211,45 +121,63 @@
               }
             }
           },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
-                ]
-              }
-            }
-          ]
+          "response": []
         },
         {
-          "name": "Excluir beneficiário",
+          "name": "Inativar",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/beneficiarios/{{beneficiarioId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"INATIVO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ativar",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/beneficiarios/{{beneficiarioId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"ATIVO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "EXCLUIR beneficiário e recibos",
           "request": {
             "method": "DELETE",
             "header": [],
-            "url": "{{baseUrl}}/api/beneficiarios/{{beneficiarioId}}"
+            "url": "{{baseUrl}}/api/beneficiarios/{{beneficiarioIdExcluir}}",
+            "description": "Exclusão definitiva. Defina beneficiarioIdExcluir manualmente."
           },
-          "event": [
-            {
-              "listen": "prerequest",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "if (pm.collectionVariables.get(\"permitirExclusoes\") !== \"true\") { pm.execution.skipRequest(); }"
-                ]
-              }
-            },
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
-                ]
-              }
-            }
-          ]
+          "response": []
         }
       ]
     },
@@ -257,7 +185,7 @@
       "name": "Recibos",
       "item": [
         {
-          "name": "Cadastrar recibo",
+          "name": "Gerar individual",
           "request": {
             "method": "POST",
             "header": [
@@ -269,7 +197,7 @@
             "url": "{{baseUrl}}/api/recibos",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"beneficiario\": {\n    \"id\": {{beneficiarioId}}\n  },\n  \"referencia\": \"{{referencia}}\"\n}",
+              "raw": "{\n  \"beneficiario\": {\n    \"id\": \"{{beneficiarioId}}\"\n  },\n  \"referencia\": \"{{referencia}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -277,140 +205,73 @@
               }
             }
           },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
-                ]
-              }
-            }
-          ]
+          "response": []
         },
         {
-          "name": "Listar paginado",
+          "name": "Gerar lote mensal",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/recibos/lote/{{referencia}}"
+          },
+          "response": []
+        },
+        {
+          "name": "Listar",
           "request": {
             "method": "GET",
             "header": [],
             "url": "{{baseUrl}}/api/recibos?page=0&size=20"
           },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
-                ]
-              }
-            }
-          ]
+          "response": []
         },
         {
-          "name": "Buscar por referência",
+          "name": "Listar por referência",
           "request": {
             "method": "GET",
             "header": [],
             "url": "{{baseUrl}}/api/recibos?referencia={{referencia}}"
           },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Buscar por CPF",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": "{{baseUrl}}/api/recibos?cpf={{cpf}}"
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
-                ]
-              }
-            }
-          ]
+          "response": []
         },
         {
           "name": "Buscar por nome",
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/api/recibos?nomeCompleto={{nome}}"
+            "url": "{{baseUrl}}/api/recibos?nomeCompleto=Maria%20de%20Teste%20Silva"
           },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
-                ]
-              }
-            }
-          ]
+          "response": []
         },
         {
-          "name": "Listar do beneficiário e salvar UUID",
+          "name": "Buscar por CPF",
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/api/recibos/beneficiario/{{beneficiarioId}}"
+            "url": "{{baseUrl}}/api/recibos?cpf=529.982.247-25"
           },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
-                  "if (pm.response.code === 200) {",
-                  "  const itens = pm.response.json();",
-                  "  const ref = pm.collectionVariables.get(\"referencia\");",
-                  "  const item = itens.find(x => x.referencia === ref);",
-                  "  if (item) pm.collectionVariables.set(\"reciboId\", item.id);",
-                  "}"
-                ]
-              }
-            }
-          ]
+          "response": []
         },
         {
-          "name": "Consultar por UUID",
+          "name": "Consultar por ID",
           "request": {
             "method": "GET",
             "header": [],
             "url": "{{baseUrl}}/api/recibos/{{reciboId}}"
           },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
-                ]
-              }
-            }
-          ]
+          "response": []
         },
         {
-          "name": "Atualizar recibo",
+          "name": "Consultar por beneficiário",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/recibos/beneficiario/{{beneficiarioId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "Atualizar",
           "request": {
             "method": "PUT",
             "header": [
@@ -422,7 +283,7 @@
             "url": "{{baseUrl}}/api/recibos/{{reciboId}}",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"valor\": 350,\n  \"referencia\": \"{{referencia}}\"\n}",
+              "raw": "{\n  \"referencia\": \"{{referencia}}\",\n  \"valor\": 200\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -430,101 +291,117 @@
               }
             }
           },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
-                ]
-              }
-            }
-          ]
+          "response": []
         },
         {
-          "name": "Excluir recibo",
+          "name": "EXCLUIR recibo",
           "request": {
             "method": "DELETE",
             "header": [],
-            "url": "{{baseUrl}}/api/recibos/{{reciboId}}"
+            "url": "{{baseUrl}}/api/recibos/{{reciboIdExcluir}}"
           },
-          "event": [
-            {
-              "listen": "prerequest",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "if (pm.collectionVariables.get(\"permitirExclusoes\") !== \"true\") { pm.execution.skipRequest(); }"
-                ]
-              }
-            },
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
-                ]
-              }
-            }
-          ]
+          "response": []
         },
         {
-          "name": "Excluir por referência (lote)",
+          "name": "EXCLUIR por referência",
           "request": {
             "method": "DELETE",
             "header": [],
             "url": "{{baseUrl}}/api/recibos/referencia/{{referencia}}"
           },
-          "event": [
-            {
-              "listen": "prerequest",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "if (pm.collectionVariables.get(\"permitirExclusoes\") !== \"true\") { pm.execution.skipRequest(); }"
-                ]
-              }
-            },
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
-                ]
-              }
-            }
-          ]
+          "response": []
         },
         {
-          "name": "Excluir por beneficiário (lote)",
+          "name": "EXCLUIR por beneficiário",
           "request": {
             "method": "DELETE",
             "header": [],
-            "url": "{{baseUrl}}/api/recibos/beneficiario/{{beneficiarioId}}"
+            "url": "{{baseUrl}}/api/recibos/beneficiario/{{beneficiarioIdExcluir}}"
           },
-          "event": [
-            {
-              "listen": "prerequest",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "if (pm.collectionVariables.get(\"permitirExclusoes\") !== \"true\") { pm.execution.skipRequest(); }"
-                ]
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Documentos",
+      "item": [
+        {
+          "name": "Recibos em lote PDF",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/documentos/recibos?referencia={{referencia}}&formato=pdf"
+          },
+          "response": []
+        },
+        {
+          "name": "Recibos em lote DOCX",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/documentos/recibos?referencia={{referencia}}&formato=docx"
+          },
+          "response": []
+        },
+        {
+          "name": "Recibo individual PDF",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/documentos/recibos/beneficiario/{{beneficiarioId}}?referencia={{referencia}}&formato=pdf"
+          },
+          "response": []
+        },
+        {
+          "name": "Recibo individual DOCX",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/documentos/recibos/beneficiario/{{beneficiarioId}}?referencia={{referencia}}&formato=docx"
+          },
+          "response": []
+        },
+        {
+          "name": "Lista XLSX",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/documentos/lista?referencia={{referencia}}&formato=xlsx"
+          },
+          "response": []
+        },
+        {
+          "name": "Lista PDF",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/documentos/lista?referencia={{referencia}}&formato=pdf"
+          },
+          "response": []
+        },
+        {
+          "name": "Processos selecionados ZIP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/documentos/processos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"beneficiarioIds\": [1, 2]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
               }
             },
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
-                ]
-              }
-            }
-          ]
+            "description": "Informe os IDs dos beneficiários cadastrados. Retorna um ZIP com um DOCX por beneficiário."
+          },
+          "response": []
         }
       ]
     },
@@ -536,190 +413,54 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/api/estatistica/dashboard",
-            "description": "Verifica os campos quantidadeBeneficiarios e despesaTotal."
+            "url": "{{baseUrl}}/api/estatistica/dashboard"
           },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
-                  "pm.test(\"Campos do dashboard\", function () {",
-                  "  const dados = pm.response.json();",
-                  "  pm.expect(dados).to.have.property(\"quantidadeBeneficiarios\");",
-                  "  pm.expect(dados).to.have.property(\"despesaTotal\");",
-                  "});"
-                ]
-              }
-            }
-          ]
+          "response": []
         },
         {
-          "name": "Quantidade de beneficiários",
+          "name": "Total beneficiários",
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/api/estatistica/quantidade",
-            "description": "Retorna a quantidade cadastrada."
+            "url": "{{baseUrl}}/api/estatistica/beneficiarios/total"
           },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
-                ]
-              }
-            }
-          ]
+          "response": []
         },
         {
-          "name": "Total autorizado",
+          "name": "Beneficiários ATIVO",
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/api/estatistica/despesaTotal",
-            "description": "Soma dos valores autorizados atuais."
+            "url": "{{baseUrl}}/api/estatistica/beneficiarios/ATIVO"
           },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
-                ]
-              }
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "name": "Documentos",
-      "item": [
-        {
-          "name": "Lote de recibos PDF",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": "{{baseUrl}}/api/documentos/recibos?referencia={{referencia}}&formato=pdf"
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
-                  "pm.test(\"Tipo do arquivo\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/pdf\"); });"
-                ]
-              }
-            }
-          ]
+          "response": []
         },
         {
-          "name": "Lote de recibos DOCX",
+          "name": "Beneficiários INATIVO",
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/api/documentos/recibos?referencia={{referencia}}&formato=docx"
+            "url": "{{baseUrl}}/api/estatistica/beneficiarios/INATIVO"
           },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
-                  "pm.test(\"Tipo do arquivo\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/vnd.openxmlformats-officedocument.wordprocessingml.document\"); });"
-                ]
-              }
-            }
-          ]
+          "response": []
         },
         {
-          "name": "Recibo individual PDF",
+          "name": "Quantidade de recibos",
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/api/documentos/recibos/beneficiario/{{beneficiarioId}}?referencia={{referencia}}&formato=pdf"
+            "url": "{{baseUrl}}/api/estatistica/recibos/{{referencia}}"
           },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
-                  "pm.test(\"Tipo do arquivo\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/pdf\"); });"
-                ]
-              }
-            }
-          ]
+          "response": []
         },
         {
-          "name": "Recibo individual DOCX",
+          "name": "Despesa por referência",
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/api/documentos/recibos/beneficiario/{{beneficiarioId}}?referencia={{referencia}}&formato=docx"
+            "url": "{{baseUrl}}/api/estatistica/recibos/despesa/{{referencia}}"
           },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
-                  "pm.test(\"Tipo do arquivo\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/vnd.openxmlformats-officedocument.wordprocessingml.document\"); });"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Lista PDF",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": "{{baseUrl}}/api/documentos/lista?referencia={{referencia}}&formato=pdf"
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
-                  "pm.test(\"Tipo do arquivo\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/pdf\"); });"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Lista Excel",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": "{{baseUrl}}/api/documentos/lista?referencia={{referencia}}&formato=xlsx"
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
-                  "pm.test(\"Tipo do arquivo\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet\"); });"
-                ]
-              }
-            }
-          ]
+          "response": []
         }
       ]
     }

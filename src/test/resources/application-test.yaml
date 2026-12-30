@@ -1,0 +1,37 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:aluguelsocial_test;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+
+logging:
+  level:
+    root: WARN
+    org.hibernate.SQL: WARN
+
+app:
+  security:
+    jwt:
+      secret: "test-secret-com-pelo-menos-32-bytes-para-hs256-2026"
+      issuer: "aluguel-social-test"
+      audience: "aluguel-social-test-client"
+      access-expiration: 15m
+      refresh-expiration: 7d
+    cors:
+      allowed-origins: "http://localhost:5173,https://frontend.exemplo.test"
+      allowed-methods: "GET,POST,PUT,PATCH,DELETE,OPTIONS"
+      allowed-headers: "Authorization,Content-Type,Accept"
+      exposed-headers: "Content-Disposition"
+      max-age: 3600s
+    bootstrap-admin:
+      login: ""
+      password: ""
+    rate-limit:
+      max-attempts: 5
+      max-attempts-per-ip: 20
+      window: 15m

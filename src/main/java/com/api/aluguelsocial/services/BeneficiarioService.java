@@ -3,11 +3,16 @@ package com.api.aluguelsocial.services;
 import com.api.aluguelsocial.exceptions.ResourceNotFoundException;
 import com.api.aluguelsocial.models.dto.BeneficiarioCreateDTO;
 import com.api.aluguelsocial.models.dto.BeneficiarioDTO;
+import com.api.aluguelsocial.models.dto.BeneficiarioUpdateStatusDTO;
 import com.api.aluguelsocial.models.dto.PageResponse;
 import com.api.aluguelsocial.models.entities.Beneficiario;
 import com.api.aluguelsocial.models.entities.DadosBancarios;
 import com.api.aluguelsocial.models.entities.Endereco;
+import com.api.aluguelsocial.models.entities.Recibo;
+import com.api.aluguelsocial.models.enums.Status;
 import com.api.aluguelsocial.repositories.BeneficiarioRepository;
+import com.api.aluguelsocial.repositories.ReciboRepository;
+import com.api.aluguelsocial.documentos.ProcessoWordGenerator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -15,13 +20,18 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.io.IOException;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Objects;
 
 @RequiredArgsConstructor
 @Service
 public class BeneficiarioService {
+
     private final BeneficiarioRepository beneficiarioRepository;
+    private final ReciboRepository reciboRepository;
+    private final ProcessoWordGenerator processoWordGenerator;
 
     @Transactional(readOnly = true)
     public PageResponse<BeneficiarioDTO> listarBeneficiariosPaginados(String nomeCompleto, String cpf, Pageable pageable) {
@@ -57,8 +67,8 @@ public class BeneficiarioService {
         return beneficiarioRepository.count();
     }
 
-    @Transactional
-    public void inserirBeneficiario(BeneficiarioCreateDTO dto) {
+    @Transactional(rollbackFor = IOException.class)
+    public byte[] inserirBeneficiario(BeneficiarioCreateDTO dto) throws IOException {
         Beneficiario novoBeneficiario = new Beneficiario();
 
         if (dto.nomeCompleto() != null && !dto.nomeCompleto().isBlank()) {
@@ -98,11 +108,13 @@ public class BeneficiarioService {
             novoBeneficiario.setContato(dto.contato());
         }
 
-        novoBeneficiario.setCriadoEm(LocalDate.now());
-        novoBeneficiario.setAtualizadoEm(LocalDate.now());
+        LocalDate inicio = LocalDate.now();
+        novoBeneficiario.setCriadoEm(inicio);
+        novoBeneficiario.setAtualizadoEm(inicio);
+        novoBeneficiario.setStatus(Status.ATIVO);
 
         beneficiarioRepository.save(novoBeneficiario);
-
+        return processoWordGenerator.gerar(novoBeneficiario, inicio);
     }
 
     @Transactional
@@ -157,12 +169,23 @@ public class BeneficiarioService {
     }
 
     @Transactional
+    public void atualizarStatusBeneficiario(Long id, BeneficiarioUpdateStatusDTO dto){
+        Beneficiario beneficiario = beneficiarioRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Beneficiario não encontrado."));
+        if(!beneficiario.getStatus().equals(dto.status())){
+            beneficiario.setStatus(dto.status());
+            beneficiario.setAtualizadoEm(LocalDate.now());
+        }
+    }
+
+    @Transactional
     public void deletarBeneficiario(Long id) {
 
         if (!beneficiarioRepository.existsById(id)) {
             throw new ResourceNotFoundException("Beneficiario não encontrado.");
         }
 
+        reciboRepository.excluirPorBeneficiario(id);
         beneficiarioRepository.deleteById(id);
     }
 

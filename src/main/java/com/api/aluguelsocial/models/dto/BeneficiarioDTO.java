@@ -3,6 +3,7 @@ package com.api.aluguelsocial.models.dto;
 import com.api.aluguelsocial.models.entities.Beneficiario;
 import com.api.aluguelsocial.models.entities.DadosBancarios;
 import com.api.aluguelsocial.models.entities.Endereco;
+import com.api.aluguelsocial.models.enums.Status;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -25,6 +26,8 @@ public record BeneficiarioDTO(
         Endereco endereco,
         @Valid @NotNull(message = "Dados bancarios não pode ser nulo.")
         DadosBancarios dadosBancarios,
+        @Valid @NotNull(message = "Status  não pode ser nulo.")
+        Status status,
         @Positive(message = "Valor deve ser positivo")
         BigDecimal valorAutorizado,
         @JsonFormat(pattern = "dd/MM/yyyy")
@@ -40,6 +43,7 @@ public record BeneficiarioDTO(
                 b.getContato(),
                 b.getEndereco(),
                 b.getDadosBancarios(),
+                b.getStatus(),
                 b.getValorAutorizado(),
                 b.getCriadoEm(),
                 b.getAtualizadoEm()
@@ -55,6 +59,7 @@ public record BeneficiarioDTO(
                 dto.valorAutorizado(),
                 dto.endereco(),
                 dto.dadosBancarios(),
+                dto.status(),
                 dto.criadoEm(),
                 dto.atualizadoEm()
         );

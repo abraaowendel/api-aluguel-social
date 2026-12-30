@@ -4,6 +4,7 @@ import com.api.aluguelsocial.models.dto.PageResponse;
 import com.api.aluguelsocial.models.dto.ReciboCreateDTO;
 import com.api.aluguelsocial.models.dto.ReciboDTO;
 import com.api.aluguelsocial.models.dto.ReciboUpdateDTO;
+import com.api.aluguelsocial.models.enums.Status;
 import com.api.aluguelsocial.services.ReciboService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -13,6 +14,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.DateTimeException;
+import java.time.Year;
 import java.time.YearMonth;
 import java.util.List;
 import java.util.UUID;
@@ -33,7 +35,7 @@ public class ReciboController {
 
         return ResponseEntity.ok(
                 reciboService.listarRecibosPaginados(
-                        nomeCompleto, cpf, referencia == null ? null : converterReferencia(referencia), pageable
+                        nomeCompleto, cpf, referencia  == null ? null : converterReferencia(referencia), pageable
                 )
         );
     }
@@ -49,8 +51,13 @@ public class ReciboController {
     }
 
     @PostMapping
-    public ResponseEntity<Void> cadastrarRecibo(@RequestBody @Valid ReciboCreateDTO dto){
-        reciboService.cadastrarRecibo(dto);
+    public ResponseEntity<Void> gerarReciboIndividual(@RequestBody @Valid ReciboCreateDTO dto){
+        reciboService.gerarReciboIndividual(dto);
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+    }
+    @PostMapping("/lote/{referencia}")
+    public ResponseEntity<Void> gerarLoteRecibo(@PathVariable YearMonth referencia){
+        reciboService.gerarLoteDeRecibos(referencia);
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
     @PutMapping("/{id}")
@@ -70,6 +77,7 @@ public class ReciboController {
         reciboService.deletarRecibosPorReferencia(converterReferencia(referencia));
         return ResponseEntity.noContent().build();
     }
+
     @DeleteMapping("/beneficiario/{beneficiarioId}")
     public ResponseEntity<Void> deletarRecibosPorBeneficiario(@PathVariable Long beneficiarioId){
         reciboService.deletarRecibosPorBeneficiario(beneficiarioId);

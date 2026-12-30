@@ -3,8 +3,9 @@ package com.api.aluguelsocial.configuration;
 import com.api.aluguelsocial.models.entities.Beneficiario;
 import com.api.aluguelsocial.models.entities.DadosBancarios;
 import com.api.aluguelsocial.models.entities.Endereco;
-import com.api.aluguelsocial.models.enums.Bairro;
 import com.api.aluguelsocial.models.entities.Recibo;
+import com.api.aluguelsocial.models.enums.Bairro;
+import com.api.aluguelsocial.models.enums.Status;
 import com.api.aluguelsocial.repositories.BeneficiarioRepository;
 import com.api.aluguelsocial.repositories.ReciboRepository;
 import lombok.RequiredArgsConstructor;
@@ -63,6 +64,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                         new BigDecimal("500.00"),
                         new Endereco("Rua Santa Teresinha", "215", Bairro.CENTRO),
                         new DadosBancarios("Caixa Econômica", "1042", "00012345-6"),
+                        Status.ATIVO,
                         hoje.minusMonths(5),
                         hoje.minusMonths(5)
                 ),
@@ -75,6 +77,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                         new BigDecimal("450.00"),
                         new Endereco("Rua São Pedro", "120", Bairro.CENTRO),
                         new DadosBancarios("Caixa Econômica", "1042", "00023456-7"),
+                        Status.ATIVO,
                         hoje.minusMonths(4),
                         hoje.minusMonths(4)
                 ),
@@ -87,6 +90,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                         new BigDecimal("450.00"),
                         new Endereco("Rua da Paz", "85", Bairro.ZONA_RURAL),
                         new DadosBancarios("Banco do Brasil", "1234", "12345-6"),
+                        Status.ATIVO,
                         hoje.minusMonths(3),
                         hoje.minusMonths(3)
                 ),
@@ -99,6 +103,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                         new BigDecimal("500.00"),
                         new Endereco("Rua Nova", "310", Bairro.CENTRO),
                         new DadosBancarios("Caixa Econômica", "1042", "00034567-8"),
+                        Status.ATIVO,
                         hoje.minusMonths(6),
                         hoje.minusMonths(6)
                 ),
@@ -111,6 +116,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                         new BigDecimal("450.00"),
                         new Endereco("Rua do Comércio", "42", Bairro.ZONA_RURAL),
                         new DadosBancarios("Banco do Brasil", "1234", "23456-7"),
+                        Status.ATIVO,
                         hoje.minusMonths(2),
                         hoje.minusMonths(2)
                 ),
@@ -123,6 +129,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                         new BigDecimal("450.00"),
                         new Endereco("Rua Projetada", "150", Bairro.CENTRO),
                         new DadosBancarios("Caixa Econômica", "1042", "00045678-9"),
+                        Status.ATIVO,
                         hoje.minusMonths(5),
                         hoje.minusMonths(5)
                 ),
@@ -135,6 +142,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                         new BigDecimal("500.00"),
                         new Endereco("Rua do Sol", "75", Bairro.ZONA_RURAL),
                         new DadosBancarios("Banco do Brasil", "1234", "34567-8"),
+                        Status.ATIVO,
                         hoje.minusMonths(4),
                         hoje.minusMonths(4)
                 ),
@@ -147,6 +155,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                         new BigDecimal("450.00"),
                         new Endereco("Rua São José", "200", Bairro.CENTRO),
                         new DadosBancarios("Caixa Econômica", "1042", "00056789-0"),
+                        Status.ATIVO,
                         hoje.minusMonths(3),
                         hoje.minusMonths(3)
                 ),
@@ -159,6 +168,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                         new BigDecimal("500.00"),
                         new Endereco("Rua da Matriz", "95", Bairro.ZONA_RURAL),
                         new DadosBancarios("Banco do Brasil", "1234", "45678-9"),
+                        Status.ATIVO,
                         hoje.minusMonths(2),
                         hoje.minusMonths(2)
                 ),
@@ -171,6 +181,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                         new BigDecimal("450.00"),
                         new Endereco("Rua do Campo", "180", Bairro.CENTRO),
                         new DadosBancarios("Caixa Econômica", "1042", "00067890-1"),
+                        Status.ATIVO,
                         hoje.minusMonths(6),
                         hoje.minusMonths(6)
                 )

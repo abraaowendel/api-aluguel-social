@@ -1,6 +1,7 @@
 package com.api.aluguelsocial.repositories;
 
 import com.api.aluguelsocial.models.entities.Recibo;
+import com.api.aluguelsocial.models.enums.Status;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -9,6 +10,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.math.BigDecimal;
 import java.time.YearMonth;
 import java.util.List;
 import java.util.Optional;
@@ -18,7 +20,7 @@ import java.util.UUID;
 public interface ReciboRepository extends JpaRepository<Recibo, UUID> {
 
     // Consultas paginadas
-    Page<Recibo> findByReferencia(YearMonth referencia, Pageable pageable);
+    Page<Recibo> findAllByReferencia(YearMonth referencia, Pageable pageable);
 
     Page<Recibo> findByBeneficiarioNomeCompleto(String nomeCompleto, Pageable pageable);
 
@@ -41,9 +43,22 @@ public interface ReciboRepository extends JpaRepository<Recibo, UUID> {
     // Exclusões em lote
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("DELETE FROM Recibo r WHERE r.referencia = :referencia")
-    int excluirPorReferencia(@Param("referencia") YearMonth referencia);
+    void excluirPorReferencia(@Param("referencia") YearMonth referencia);
 
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("DELETE FROM Recibo r WHERE r.beneficiario.id = :beneficiarioId")
-    int excluirPorBeneficiario(@Param("beneficiarioId") Long beneficiarioId);
+    void excluirPorBeneficiario(@Param("beneficiarioId") Long beneficiarioId);
+
+    boolean existsByReferencia(YearMonth referencia);
+
+    Long countByReferencia(YearMonth referencia);
+
+    @Query("""
+    SELECT SUM(r.valor)
+    FROM Recibo r
+    WHERE r.referencia = :referencia
+""")
+    Optional<BigDecimal> somarValorRecibos(
+            @Param("referencia") YearMonth referencia
+    );
 }

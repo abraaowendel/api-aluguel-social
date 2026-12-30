@@ -1,16 +1,15 @@
 package com.api.aluguelsocial.models.entities;
 
+import com.api.aluguelsocial.models.enums.Status;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @NoArgsConstructor
 @AllArgsConstructor
+@EqualsAndHashCode
 @Getter
 @Setter
 @Entity
@@ -31,6 +30,8 @@ public class Beneficiario {
     private Endereco endereco;
     @Embedded
     private DadosBancarios dadosBancarios;
+    @Enumerated(EnumType.STRING)
+    private Status status;
     private LocalDate criadoEm;
     private LocalDate atualizadoEm;
 

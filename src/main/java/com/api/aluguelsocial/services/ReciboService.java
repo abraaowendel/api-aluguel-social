@@ -1,9 +1,13 @@
 package com.api.aluguelsocial.services;
 
 import com.api.aluguelsocial.exceptions.ResourceNotFoundException;
-import com.api.aluguelsocial.models.dto.*;
+import com.api.aluguelsocial.models.dto.PageResponse;
+import com.api.aluguelsocial.models.dto.ReciboCreateDTO;
+import com.api.aluguelsocial.models.dto.ReciboDTO;
+import com.api.aluguelsocial.models.dto.ReciboUpdateDTO;
 import com.api.aluguelsocial.models.entities.Beneficiario;
 import com.api.aluguelsocial.models.entities.Recibo;
+import com.api.aluguelsocial.models.enums.Status;
 import com.api.aluguelsocial.repositories.BeneficiarioRepository;
 import com.api.aluguelsocial.repositories.ReciboRepository;
 import jakarta.validation.Valid;
@@ -15,8 +19,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.YearMonth;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.UUID;
 
 @RequiredArgsConstructor
@@ -35,7 +39,7 @@ public class ReciboService {
         } else if (cpf != null && !cpf.isBlank()) {
             page = reciboRepository.findByBeneficiarioCpf(cpf, pageable);
         } else if (referencia != null) {
-            page = reciboRepository.findByReferencia(referencia, pageable);
+            page = reciboRepository.findAllByReferencia(referencia, pageable);
         } else {
             page = reciboRepository.findAll(pageable);
         }
@@ -72,7 +76,7 @@ public class ReciboService {
     }
 
     @Transactional
-    public void cadastrarRecibo(@Valid ReciboCreateDTO dto) {
+    public void gerarReciboIndividual(@Valid ReciboCreateDTO dto) {
 
         if (dto.beneficiario() == null || dto.referencia() == null) {
             throw new IllegalArgumentException("Beneficiário e referência são obrigatórios.");
@@ -91,6 +95,9 @@ public class ReciboService {
                         "Beneficiário não encontrado."
                 ));
 
+        if(beneficiario.getStatus().equals(Status.INATIVO)){
+            throw new IllegalArgumentException("Beneficário inativo não pode gerar recibo.");
+        }
 
         Recibo novoRecibo = new Recibo();
         novoRecibo.setReferencia(dto.referencia());
@@ -98,6 +105,28 @@ public class ReciboService {
         novoRecibo.setValor(beneficiario.getValorAutorizado());
 
         reciboRepository.save(novoRecibo);
+    }
+
+    @Transactional
+    public void gerarLoteDeRecibos(YearMonth referencia) {
+        List<Beneficiario> beneficiarios = beneficiarioRepository.findAllByStatus(Status.ATIVO).stream().toList();
+        List<Recibo> recibos = new ArrayList<>();
+        if(!beneficiarios.isEmpty()){
+            beneficiarios.forEach(beneficiario -> {
+                if (reciboRepository.existsByReferenciaAndBeneficiarioId(
+                        referencia, beneficiario.getId())) {
+                    return;
+                }
+                Recibo recibo = new Recibo();
+                recibo.setBeneficiario(beneficiario);
+                recibo.setReferencia(referencia);
+                recibo.setValor(beneficiario.getValorAutorizado());
+                recibos.add(recibo);
+            });
+            if(!recibos.isEmpty()){
+                reciboRepository.saveAll(recibos);
+            }
+        }
     }
 
     @Transactional
@@ -127,7 +156,7 @@ public class ReciboService {
         }
 
         if (dto.valor() != null) {
-            if(dto.valor().compareTo(BigDecimal.ZERO) < 0){
+            if (dto.valor().compareTo(BigDecimal.ZERO) < 0) {
                 throw new IllegalArgumentException(
                         "Valor deve ser positivo."
                 );
@@ -153,4 +182,6 @@ public class ReciboService {
     public void deletarRecibosPorBeneficiario(Long beneficiarioId) {
         reciboRepository.excluirPorBeneficiario(beneficiarioId);
     }
+
+
 }

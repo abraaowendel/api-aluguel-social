@@ -1,6 +1,9 @@
 package com.api.aluguelsocial.controllers;
 
 import com.api.aluguelsocial.documentos.DocumentoService;
+import com.api.aluguelsocial.documentos.ProcessoLoteService;
+import com.api.aluguelsocial.models.dto.ProcessosLoteDTO;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
@@ -17,6 +20,16 @@ import java.nio.charset.StandardCharsets;
 @RequiredArgsConstructor
 public class DocumentoController {
     private final DocumentoService documentos;
+    private final ProcessoLoteService processos;
+
+    @PostMapping("/processos")
+    public ResponseEntity<byte[]> processos(@RequestBody @Valid ProcessosLoteDTO dto) throws java.io.IOException {
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType("application/zip"))
+                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment()
+                        .filename("Processos de Aluguel Social.zip", StandardCharsets.UTF_8).build().toString())
+                .body(processos.gerar(dto.beneficiarioIds()));
+    }
 
     @GetMapping("/recibos")
     public ResponseEntity<byte[]> lote(@RequestParam String referencia,

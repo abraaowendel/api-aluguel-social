@@ -19,7 +19,7 @@ import java.util.regex.Pattern;
 @Component
 public class ReciboWordGenerator {
     private static final Locale BR = Locale.forLanguageTag("pt-BR");
-    private static final Pattern MARCADOR = Pattern.compile("\\{\\{([A-Za-z]+)\\}\\}|\\{(numero)\\}");
+    private static final Pattern MARCADOR = Pattern.compile("\\{\\{([\\p{L}_]+)\\}\\}|\\{(numero)\\}");
 
     public byte[] gerar(List<DadosReciboDocumento> recibos) throws IOException {
         if (recibos.isEmpty()) throw new IllegalArgumentException("Nenhum recibo informado.");
@@ -89,7 +89,7 @@ public class ReciboWordGenerator {
         return valor == null ? "" : valor;
     }
 
-    private void preencher(IBody body, Map<String, String> campos) {
+    static void preencher(IBody body, Map<String, String> campos) {
         for (IBodyElement elemento : body.getBodyElements()) {
             if (elemento instanceof XWPFParagraph p) {
                 substituir(p, campos);
@@ -101,7 +101,7 @@ public class ReciboWordGenerator {
         }
     }
 
-    private void substituir(XWPFParagraph paragrafo, Map<String, String> campos) {
+    private static void substituir(XWPFParagraph paragrafo, Map<String, String> campos) {
         List<XWPFRun> runs = new ArrayList<>();
         List<Integer> inicios = new ArrayList<>();
         StringBuilder texto = new StringBuilder();
@@ -141,7 +141,7 @@ public class ReciboWordGenerator {
         }
     }
 
-    private int indiceRun(List<Integer> inicios, int posicao) {
+    private static int indiceRun(List<Integer> inicios, int posicao) {
         for (int i = inicios.size() - 1; i >= 0; i--) if (inicios.get(i) <= posicao) return i;
         throw new IllegalArgumentException("Posição inválida no modelo.");
     }
